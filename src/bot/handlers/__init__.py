@@ -8,3 +8,4 @@ from .channels_settings import *
 from .send_message_settings import *
 from .start_menu_handlers import *
 from .users_settings_handlers import *
+from .file2link_handlers import *
