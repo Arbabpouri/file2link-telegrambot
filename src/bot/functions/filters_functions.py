@@ -1,10 +1,10 @@
 # region imports
 
+from telethon.types import MessageMediaDocument
 from bot.models import UserModel
 from bot.settings.database import SessionLocal
 from bot.functions.step_functions import get_user_step, Parts
 from bot.buttons.inline_buttons import InlineButtonsData
-
 
 # endregion
 
@@ -174,12 +174,16 @@ async def filter_user_info(event) -> bool:
         await user_is_admin(event.sender_id)
     )
 
-# async def filter_(event) -> bool:
-#     return bool(
-#         get_user_step(event.sender_id).step == Parts.DELETE_ADMIN and 
-#         await user_is_admin(event.sender_id)
-#     )
+async def filter_file2link(event) -> bool:
 
-
+    
+    
+    return (
+        event.is_private and
+        not get_user_step(event.sender_id) and
+        isinstance(event.media, MessageMediaDocument)
+        
+    )
+    
 
 # endregion
