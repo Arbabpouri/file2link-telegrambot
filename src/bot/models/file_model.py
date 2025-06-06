@@ -13,5 +13,8 @@ class FileModel(Base):
     size: Mapped[float]
     time_created: Mapped[DateTime] = mapped_column(DateTime(timezone=True), default=func.now())
     uploaded_by: Mapped[int] = mapped_column(ForeignKey("users.user_id"))
+    save_in_channel_id: Mapped[int]
+    save_message_id: Mapped[int]
     user: Mapped["UserModel"] = relationship(back_populates="files")
+    
     

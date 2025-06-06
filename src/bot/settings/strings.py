@@ -2,7 +2,7 @@ from typing import Iterable
 from bot.models.channel_model import ChannelModel
 from bot.models.config_model import ConfigsModel
 from bot.models.user_model import UserModel
-from bot.settings.config import BOT_USERNAME
+from bot.settings.config import BOT_USERNAME, FREE_PRICE_DOMAIN, FULL_PRICE_DOMAIN, HALF_PRICE_DOMAIN, STOREGE_PERIOD
 
 
 # region functions
@@ -76,6 +76,21 @@ def user_info(user: UserModel) -> str:
         f"⛓ تعداد زیر مجموعه : {len(user.users_referrals)}"
     )
 
+
+def file2link_url(uuid: str) -> str:
+    text = "🔗 لینک فایل شما :\n\n"
+    
+    if FREE_PRICE_DOMAIN:
+        text += f"🗿 رایگان:\n{FREE_PRICE_DOMAIN}{uuid}\n"
+    if HALF_PRICE_DOMAIN:
+        text += f"⚡ نیم بها :\n{HALF_PRICE_DOMAIN}{uuid}\n"
+    if FULL_PRICE_DOMAIN:
+        text += f"✨ تمام بها :\n{FULL_PRICE_DOMAIN}{uuid}\n"
+    
+    text += f"\n📌 این لینک تا {STOREGE_PERIOD} ساعت معتبر است و بعد از آن حذف میشود"
+    
+    return text
+
 # endregion
 
 # region variable
@@ -86,7 +101,6 @@ CONTACT_US = "💬 تنها جهت پیگیری برداشتتان پیام ده
 SELECT = "⭕️ یک مورد را انتخاب کنید👇"
 BACKED = "🔙 بازگشتید"
 NEW_UPDATE = "💭 در اپدیت های بعدی اضافه میشود"
-CANCEL =  "📍 برای کنسل کردن از /cancel استفاده کنید"
 CANCELED = "❤ عملیات با موفقیت کنسل شد"
 DELETED = "❌ با موفقیت حذف شد"
 ADDED = "✅ با موفقیت اضافه شد"
@@ -94,11 +108,11 @@ NO_YOU = "⛔ نمیتوانید روی خود کاری کنید"
 IS_CREATOR = "⛔ ایشان سازنده ربات است"
 USER_EXIST = "👤 این شخص در لیست وجود دارد"
 USER_NOT_EXIST = "👤 این شخص در لیست وجود ندارد, دقت کنید"
-ENTER_USER_ID = f"🔢 لطفا ایدی عددی را ارسال کنید\n\n{CANCEL}"
-ENTER_TEXT = f"📜 لطفا متن را ارسال کنید : \n\n{CANCEL}"
-ENTER_VALUE = f"📊 لطفا مقدار را وارد کنید : \n\n{CANCEL}"
-ADD_CHANNEL = f"📌 لطفا ابتدا ربات را در کانال ادمین کرده و سپس یک پیام از کانال برای ربات فورارد کنید \n\n {CANCEL}"
-ENTER_URL = f"🔑 لطفا لینک را ارسال کنید : \n\n{CANCEL}"
+ENTER_USER_ID = f"🔢 لطفا ایدی عددی را ارسال کنید"
+ENTER_TEXT = f"📜 لطفا متن را ارسال کنید : "
+ENTER_VALUE = f"📊 لطفا مقدار را وارد کنید : "
+ADD_CHANNEL = f"📌 لطفا ابتدا ربات را در کانال ادمین کرده و سپس یک پیام از کانال برای ربات فورارد کنید"
+ENTER_URL = f"🔑 لطفا لینک را ارسال کنید : "
 PLEASE_START_BOT = "⚠ باید اول ربات را استارت کند"
 ENTER_NUMBER = "⛔ فقط مقدار عددی وارد کنید ⛔"
 BOT_NOT_ADMIN = "🤖 ربات ادمین نیست"

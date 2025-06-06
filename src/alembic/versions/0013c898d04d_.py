@@ -1,8 +1,8 @@
 """empty message
 
-Revision ID: b6d003673619
+Revision ID: 0013c898d04d
 Revises: 
-Create Date: 2025-06-06 11:54:27.061806
+Create Date: 2025-06-06 13:30:08.870392
 
 """
 from typing import Sequence, Union
@@ -12,7 +12,7 @@ import sqlalchemy as sa
 
 
 # revision identifiers, used by Alembic.
-revision: str = 'b6d003673619'
+revision: str = '0013c898d04d'
 down_revision: Union[str, None] = None
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
@@ -56,6 +56,8 @@ def upgrade() -> None:
     sa.Column('size', sa.Float(), nullable=False),
     sa.Column('time_created', sa.DateTime(timezone=True), nullable=False),
     sa.Column('uploaded_by', sa.Integer(), nullable=False),
+    sa.Column('save_in_channel_id', sa.Integer(), nullable=False),
+    sa.Column('save_message_id', sa.Integer(), nullable=False),
     sa.Column('id', sa.Integer(), nullable=False),
     sa.ForeignKeyConstraint(['uploaded_by'], ['users.user_id'], ),
     sa.PrimaryKeyConstraint('id'),

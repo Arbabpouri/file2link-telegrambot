@@ -2,12 +2,13 @@
 
 from telethon.events import NewMessage, StopPropagation
 from telethon.custom import Message
+from telethon.types import PeerChannel
 from shortuuid import uuid
 from bot.functions.filters_functions import filter_file2link
 from bot.settings.client import client
-from bot.settings.config import MAX_FILE_SIZE, MAX_FILE_PER_DAY
-from bot.settings.database import SessionLocal, UserModel
-from bot.settings.strings import PER_DAY_LIMIT, FILE_IS_TOO_BIG
+from bot.settings.config import MAX_FILE_SIZE, MAX_FILE_PER_DAY, CHANNEL_ID_FOR_SAVE_FILES
+from bot.settings.database import SessionLocal, UserModel, FileModel
+from bot.settings.strings import PER_DAY_LIMIT, FILE_IS_TOO_BIG, file2link_url
 # endregion
 
 
@@ -27,23 +28,35 @@ async def file2link(event: Message) -> None:
                 await event.reply(PER_DAY_LIMIT)
                 return
         
-        file_size = event.media.document.size / (1024 * 1024)  # Convert bytes to MB
+            file_size = event.media.document.size / (1024 * 1024)  # Convert bytes to MB
+            
+            if file_size > MAX_FILE_SIZE:
+                await event.reply(FILE_IS_TOO_BIG)
+                return
+            
+            file_uuid = uuid()
+            text = file2link_url(file_uuid)
+            save_file = await client.send_message(entity=PeerChannel(CHANNEL_ID_FOR_SAVE_FILES), message=text, file=event.media)
+            file = FileModel(
+                uuid=file_uuid,
+                mime_type=event.media.document.mime_type,
+                size=file_size,
+                user=user,
+                save_in_channel_id=CHANNEL_ID_FOR_SAVE_FILES,
+                save_message_id=save_file.id,
+            )
+            
+            session.add(file)
+            session.commit()
         
-        if file_size > MAX_FILE_SIZE:
-            await event.reply(FILE_IS_TOO_BIG)
-            return
+        await event.reply(text)
         
         
-        mime_type = event.media.document.mime_type.split('/')[-1]
-        file_code = uuid()
-        
-    
     
     except Exception as e:
         print(f"Error in file2link handler: {e}")
 
     finally:
-        
         
         raise StopPropagation
     
