@@ -1,6 +1,7 @@
 from fastapi import FastAPI, status
 from fastapi.responses import StreamingResponse, JSONResponse
 from pydantic import BaseModel
+from urllib.parse import quote
 from telethon.types import PeerChannel
 from bot.settings.database import SessionLocal, FileModel
 from bot.settings.client import client
@@ -31,7 +32,7 @@ async def download_file(file_id: str):
                     yield chunk
             
             headers = {
-                "Content-Disposition": f'attachment; filename="{file.file_name}"',
+                "Content-Disposition": f"attachment; filename*=UTF-8''{quote(file.file_name)}",
                 "Content-Length": str(int(file.size * 1024 * 1024))
             }
             
