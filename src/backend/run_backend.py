@@ -1,6 +1,6 @@
-from backend.routers import app
 import uvicorn
-import ssl
+from backend.routers import app
+from bot.settings.config import PORT
 
 async def run_back():
     try:
@@ -8,14 +8,11 @@ async def run_back():
         config = uvicorn.Config(
             app=app, 
             host="127.0.0.1", 
-            port=8080, 
+            port=PORT, 
             log_level="info",
-            ssl_keyfile=r"backend/mtls/letsencrypt/privkey.pem",
-            ssl_certfile=r"backend/mtls/letsencrypt/fullchain.pem",
-
-            ssl_ca_certs=r"backend/mtls/certs/fullchain.pem",
-            ssl_cert_reqs=ssl.CERT_REQUIRED
-            )
+            ssl_keyfile=r"backend/mtls/privkey.pem",
+            ssl_certfile=r"backend/mtls/fullchain.pem",
+        )
         server = uvicorn.Server(config)
         await server.serve()
     
