@@ -26,16 +26,20 @@ async def file2link(event: Message) -> None:
             user = session.query(UserModel).filter_by(user_id=event.sender_id).first()
             if not user:
                 return
-            elif user.file_count_today > MAX_FILE_PER_DAY:
-                await event.reply(PER_DAY_LIMIT)
-                return
-        
+            
             file_size = event.media.document.size / (1024 * 1024)  # Convert bytes to MB
             
             if file_size > MAX_FILE_SIZE:
                 await event.reply(FILE_IS_TOO_BIG)
                 return
-
+            
+            
+            elif user.file_count_today >= MAX_FILE_PER_DAY:
+                if user.balance > 0:
+                    user.balance -= 1
+                else:
+                    await event.reply(PER_DAY_LIMIT)
+                    return
             
             file_name = None
             for attr in event.media.document.attributes:
