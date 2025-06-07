@@ -4,7 +4,7 @@ from telethon.events import CallbackQuery, NewMessage, StopPropagation
 from bot.buttons.text_buttons import TextButtons, TextButtonsString
 from bot.buttons.url_buttons import UrlButtons
 from bot.functions.filters_functions import filter_user_move
-from bot.settings.strings import CONTACT_US, SELECT, referral_reply, referral_banner
+from bot.settings.strings import CONTACT_US, SELECT, referral_reply, referral_banner, FILE2LINK
 from bot.settings.config import REFERRAL_IMAGE_ADDRESS
 from bot.settings.client import client
 from bot.settings.database import SessionLocal, UserModel, ConfigsModel
@@ -87,14 +87,13 @@ async def file2link_text(event: CallbackQuery.Event) -> None:
     
     try:
         
-        await event.reply()
+        await event.reply(FILE2LINK)
 
     except Exception as e:
         print(e)
 
     finally:
         raise StopPropagation
-
 
 
 # endregion
