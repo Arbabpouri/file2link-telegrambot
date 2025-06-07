@@ -1,6 +1,7 @@
 # region imports
 
 from telethon.events import CallbackQuery, NewMessage, StopPropagation
+from telethon.custom import Message
 from bot.buttons.text_buttons import TextButtons, TextButtonsString
 from bot.buttons.url_buttons import UrlButtons
 from bot.functions.filters_functions import filter_user_move
@@ -16,7 +17,7 @@ from bot.settings.database import SessionLocal, UserModel, ConfigsModel
 
 # NewMessage handler, back to start menu panel
 @client.on(event=NewMessage(incoming=True, pattern=fr"({TextButtonsString.RULES})", func=filter_user_move))
-async def rules(event: CallbackQuery.Event) -> None:
+async def rules(event: Message) -> None:
     
     try:
         with SessionLocal() as session:
@@ -29,7 +30,7 @@ async def rules(event: CallbackQuery.Event) -> None:
     
 # NewMessage handler, back to start menu panel
 @client.on(event=NewMessage(incoming=True, pattern=fr"({TextButtonsString.HELP})", func=filter_user_move))
-async def help(event: CallbackQuery.Event) -> None:
+async def help(event: Message) -> None:
     
     try:
         with SessionLocal() as session:
@@ -42,7 +43,7 @@ async def help(event: CallbackQuery.Event) -> None:
 
 # NewMessage handler, back to start menu panel
 @client.on(event=NewMessage(incoming=True, pattern=fr"({TextButtonsString.CONTACT_US})", func=filter_user_move))
-async def contact_us(event: CallbackQuery.Event) -> None:
+async def contact_us(event: Message) -> None:
     
     try:
         await event.reply(CONTACT_US, buttons=UrlButtons.CONTACT_US)
@@ -53,7 +54,7 @@ async def contact_us(event: CallbackQuery.Event) -> None:
     
 # NewMessage handler, back to start menu panel
 @client.on(event=NewMessage(incoming=True, pattern=fr"({TextButtonsString.DEPOSIT_PANEL})", func=filter_user_move))
-async def deposit(event: CallbackQuery.Event) -> None:
+async def deposit(event: Message) -> None:
     
     try:
     
@@ -65,7 +66,7 @@ async def deposit(event: CallbackQuery.Event) -> None:
     
 # NewMessage handler, back to start menu panel
 @client.on(event=NewMessage(incoming=True, pattern=fr"({TextButtonsString.REFERRAL})", func=filter_user_move))
-async def referral(event: CallbackQuery.Event) -> None:
+async def referral(event: Message) -> None:
     
     try:
     
@@ -83,7 +84,7 @@ async def referral(event: CallbackQuery.Event) -> None:
 
 # NewMessage handler, File2Link
 @client.on(event=NewMessage(incoming=True, pattern=fr"({TextButtonsString.FILE2LINK})", func=filter_user_move))
-async def file2link_text(event: CallbackQuery.Event) -> None:
+async def file2link_text(event: Message) -> None:
     
     try:
         

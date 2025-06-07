@@ -9,7 +9,7 @@ class TextButtonsString:
     CONTACT_US = "☎️|ارتباط با پشتیبانی|☎️"
     REFERRAL = "👥|زیر مجموعه گیری|👥"
     BACK_TO_START = "🔙|بازگشت به منو|🔙"
-    FILE2LINK = "⚡| فایل به لینک |⚡"
+    FILE2LINK = "💢|فایل به لینک|💢"
 
 
 class TextButtons:
