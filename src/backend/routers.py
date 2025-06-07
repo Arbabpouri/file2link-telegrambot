@@ -7,13 +7,11 @@ from bot.settings.client import client
 
 app = FastAPI()
 
-
-
 class DownloadFile(BaseModel):
     message: str    
 
 
-@app.get("/download/{file_id}", status_code=status.HTTP_404_NOT_FOUND)
+@app.get("/download/{file_id}", status_code=status.HTTP_200_OK)
 async def download_file(file_id: str):
     try:
         
