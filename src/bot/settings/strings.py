@@ -1,8 +1,8 @@
 from typing import Iterable
 from bot.models.channel_model import ChannelModel
 from bot.models.config_model import ConfigsModel
-from bot.models.user_model import UserModel
-from bot.settings.config import BOT_USERNAME, FREE_PRICE_DOMAIN, FULL_PRICE_DOMAIN, HALF_PRICE_DOMAIN, STOREGE_PERIOD
+from bot.settings.database import UserModel, FileModel
+from bot.settings.config import BOT_USERNAME, STOREGE_PERIOD
 
 
 # region functions
@@ -77,19 +77,19 @@ def user_info(user: UserModel) -> str:
     )
 
 
-def file2link_url(uuid: str) -> str:
-    text = "🔗 لینک فایل شما :\n\n"
-    
-    if FREE_PRICE_DOMAIN:
-        text += f"🗿 رایگان:\n{FREE_PRICE_DOMAIN}{uuid}\n"
-    if HALF_PRICE_DOMAIN:
-        text += f"⚡ نیم بها :\n{HALF_PRICE_DOMAIN}{uuid}\n"
-    if FULL_PRICE_DOMAIN:
-        text += f"✨ تمام بها :\n{FULL_PRICE_DOMAIN}{uuid}\n"
-    
-    text += f"\n📌 این لینک تا {STOREGE_PERIOD} ساعت معتبر است و بعد از آن حذف میشود"
-    
-    return text
+def file2link_url(file: FileModel) -> str:
+    return (
+f"""
+. وی‌پی‌ان (VPN) را خاموش کنید!
+⚠️ وی‌پی‌ان یا پروکسی را غیرفعال کنید و دانلود را با آی‌پی ایران انجام دهید.
+🌐 لینک‌های دانلود روی سرورهای ایرانی قرار دارند و با آی‌پی خارجی قابل دسترسی نیستند.
+
+📄 فایل : {file.file_name}
+📎 حجم : {file.size} مگابایت
+🕡 اعتبار لینک: {STOREGE_PERIOD} ساعت
+"""    
+
+    )
 
 # endregion
 

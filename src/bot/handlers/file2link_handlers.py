@@ -10,6 +10,7 @@ from bot.settings.config import MAX_FILE_SIZE, MAX_FILE_PER_DAY, CHANNEL_ID_FOR_
 from bot.settings.database import SessionLocal, UserModel, FileModel
 from bot.settings.strings import PER_DAY_LIMIT, FILE_IS_TOO_BIG, file2link_url
 from bot.functions.step_functions import set_step, delete_step, Parts
+from bot.buttons.url_buttons import UrlButtons
 # endregion
 
 
@@ -47,22 +48,32 @@ async def file2link(event: Message) -> None:
                     file_name = attr.file_name
             
             file_uuid = uuid()
-            text = file2link_url(file_uuid)
-            save_file = await client.send_message(entity=PeerChannel(CHANNEL_ID_FOR_SAVE_FILES), message=text, file=event.media)
+            buttons = UrlButtons.file2link_url(file_code=file_uuid)
+            
             file = FileModel(
                 uuid=file_uuid,
                 mime_type=event.media.document.mime_type,
                 size=file_size,
                 user=user,
                 save_in_channel_id=CHANNEL_ID_FOR_SAVE_FILES,
-                save_message_id=save_file.id,
                 file_name=file_name,
             )
+            text = file2link_url(file=file)
+            
+            save_file = await client.send_message(
+                entity=PeerChannel(CHANNEL_ID_FOR_SAVE_FILES), 
+                message=text,
+                file=event.media,
+                buttons=buttons
+            )
+            
+            file.save_message_id = save_file.id
+            
             user.file_count_today += 1
             session.add(file)
             session.commit()
-        
-        await event.reply(text)
+            
+        await event.reply(text, buttons=buttons)
         
     except Exception as e:
         print(f"Error in file2link handler: {e}")
