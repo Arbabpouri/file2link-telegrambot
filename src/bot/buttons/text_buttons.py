@@ -5,10 +5,11 @@ class TextButtonsString:
     MY_ACCOUNT = "🔐| حساب من |🔐"
     DEPOSIT_PANEL = "💳|افزایش موجودی|💳"
     RULES = "⚖️|قوانین|⚖️"
-    HELP = "🕵️‍♂️|چطور اعتماد کنم؟|🕵️‍♂️"
+    HELP = "🕵️‍♂️|راهنما|🕵️‍♂️"
     CONTACT_US = "☎️|ارتباط با پشتیبانی|☎️"
     REFERRAL = "👥|زیر مجموعه گیری|👥"
     BACK_TO_START = "🔙|بازگشت به منو|🔙"
+    FILE2LINK = "⚡| فایل به لینک |⚡"
 
 
 class TextButtons:
@@ -16,9 +17,10 @@ class TextButtons:
     START_MENU = (
         
         (
-            Button.text(text=TextButtonsString.MY_ACCOUNT, resize=True, single_use=True),
+            Button.text(text=TextButtonsString.FILE2LINK, resize=True, single_use=True),
         ),
         (
+            Button.text(text=TextButtonsString.MY_ACCOUNT, resize=True, single_use=True),
             Button.text(text=TextButtonsString.DEPOSIT_PANEL, resize=True, single_use=True),
         ),
         (

@@ -3,9 +3,8 @@
 from telethon.events import CallbackQuery, NewMessage, StopPropagation
 from bot.buttons.text_buttons import TextButtons, TextButtonsString
 from bot.buttons.url_buttons import UrlButtons
-from bot.buttons.commands import Commands
 from bot.functions.filters_functions import filter_user_move
-from bot.settings.strings import START_MENU, CONTACT_US, SELECT, referral_reply, referral_banner
+from bot.settings.strings import CONTACT_US, SELECT, referral_reply, referral_banner
 from bot.settings.config import REFERRAL_IMAGE_ADDRESS
 from bot.settings.client import client
 from bot.settings.database import SessionLocal, UserModel, ConfigsModel
@@ -80,5 +79,22 @@ async def referral(event: CallbackQuery.Event) -> None:
 
     finally:
         raise StopPropagation
+
+
+# NewMessage handler, File2Link
+@client.on(event=NewMessage(incoming=True, pattern=fr"({TextButtonsString.FILE2LINK})", func=filter_user_move))
+async def file2link_text(event: CallbackQuery.Event) -> None:
+    
+    try:
+        
+        await event.reply()
+
+    except Exception as e:
+        print(e)
+
+    finally:
+        raise StopPropagation
+
+
 
 # endregion
