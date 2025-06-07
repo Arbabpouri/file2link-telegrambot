@@ -6,10 +6,16 @@ SQLALCHEMY_DATABASE_URL = "sqlite:///./database.db"
 # SQLALCHEMY_DATABASE_URL = "postgresql://user:password@postgresserver/db"
 
 
-engine = create_engine(SQLALCHEMY_DATABASE_URL, connect_args={"check_same_thread": False})
+engine = create_engine(
+    SQLALCHEMY_DATABASE_URL, 
+    connect_args={"check_same_thread": False}, 
+    echo=False, 
+    pool_size=60, 
+    max_overflow=35, 
+    pool_timeout=120.0
+)
 
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine, expire_on_commit=False)
-
 
 class Base(DeclarativeBase):
     id: Mapped[int] = mapped_column(primary_key=True)
