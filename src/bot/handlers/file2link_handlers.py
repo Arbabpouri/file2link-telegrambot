@@ -2,13 +2,14 @@
 
 from telethon.events import NewMessage, StopPropagation
 from telethon.custom import Message
-from telethon.types import PeerChannel
+from telethon.types import PeerChannel, DocumentAttributeFilename
 from shortuuid import uuid
 from bot.functions.filters_functions import filter_file2link
 from bot.settings.client import client
 from bot.settings.config import MAX_FILE_SIZE, MAX_FILE_PER_DAY, CHANNEL_ID_FOR_SAVE_FILES
 from bot.settings.database import SessionLocal, UserModel, FileModel
 from bot.settings.strings import PER_DAY_LIMIT, FILE_IS_TOO_BIG, file2link_url
+from bot.functions.step_functions import set_step, delete_step, Parts
 # endregion
 
 
@@ -18,7 +19,8 @@ from bot.settings.strings import PER_DAY_LIMIT, FILE_IS_TOO_BIG, file2link_url
 @client.on(NewMessage(incoming=True, func=filter_file2link))
 async def file2link(event: Message) -> None:
     try:
-                
+        
+        set_step(event.sender_id, Parts.FILE2LINK)
         
         with SessionLocal() as session:
             user = session.query(UserModel).filter_by(user_id=event.sender_id).first()
@@ -33,6 +35,12 @@ async def file2link(event: Message) -> None:
             if file_size > MAX_FILE_SIZE:
                 await event.reply(FILE_IS_TOO_BIG)
                 return
+
+            
+            file_name = None
+            for attr in event.media.document.attributes:
+                if isinstance(attr, DocumentAttributeFilename):
+                    file_name = attr.file_name
             
             file_uuid = uuid()
             text = file2link_url(file_uuid)
@@ -44,19 +52,19 @@ async def file2link(event: Message) -> None:
                 user=user,
                 save_in_channel_id=CHANNEL_ID_FOR_SAVE_FILES,
                 save_message_id=save_file.id,
+                file_name=file_name,
             )
-            
+            user.file_count_today += 1
             session.add(file)
             session.commit()
         
         await event.reply(text)
         
-        
-    
     except Exception as e:
         print(f"Error in file2link handler: {e}")
 
     finally:
         
+        delete_step(event.sender_id)
         raise StopPropagation
     

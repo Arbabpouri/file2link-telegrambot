@@ -30,6 +30,7 @@ class Parts:
     CHANGE_REFERRAL_BONUS = 15
     GET_MESSAGE = 16
     GET_MESSAGE_SEND_TO_USER = 17
+    FILE2LINK = 18
 
 redis_client = redis.Redis(host='127.0.0.1', port=6379, db=0)
 

@@ -1,0 +1,44 @@
+from fastapi import FastAPI, status
+from fastapi.responses import StreamingResponse, JSONResponse
+from pydantic import BaseModel
+from telethon.types import PeerChannel
+from bot.settings.database import SessionLocal, FileModel
+from bot.settings.client import client
+
+app = FastAPI()
+
+
+
+class DownloadFile(BaseModel):
+    message: str    
+
+
+@app.get("/download/{file_id}", status_code=status.HTTP_404_NOT_FOUND)
+async def download_file(file_id: str):
+    try:
+        
+        with SessionLocal() as session:
+        
+            file = session.query(FileModel).filter_by(uuid=file_id).first()
+            if not file:
+                return JSONResponse(DownloadFile(message="media not found").model_dump(), status_code=status.HTTP_404_NOT_FOUND)
+
+            media = await client.get_messages(PeerChannel(file.save_in_channel_id), ids=file.save_message_id)    
+            if not media:
+                return JSONResponse(DownloadFile(message="media not found").model_dump(), status_code=status.HTTP_404_NOT_FOUND)
+
+
+            async def iter_file():
+                async for chunk in client.iter_download(media, chunk_size=1024 * 64):
+                    yield chunk
+            
+            headers = {
+                "Content-Disposition": f'attachment; filename="{file.file_name}"',
+                "Content-Length": str(int(file.size * 1024 * 1024))
+            }
+            
+            return StreamingResponse(iter_file(), media_type=file.mime_type, headers=headers)
+
+    except Exception as e:
+        print("error in back_end:download_file : ", e)
+        return JSONResponse(DownloadFile(message="error").model_dump(), status_code=status.HTTP_500_INTERNAL_SERVER_ERROR)

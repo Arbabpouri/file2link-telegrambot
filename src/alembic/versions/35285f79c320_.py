@@ -1,8 +1,8 @@
 """empty message
 
-Revision ID: 0013c898d04d
+Revision ID: 35285f79c320
 Revises: 
-Create Date: 2025-06-06 13:30:08.870392
+Create Date: 2025-06-07 09:55:11.731735
 
 """
 from typing import Sequence, Union
@@ -12,7 +12,7 @@ import sqlalchemy as sa
 
 
 # revision identifiers, used by Alembic.
-revision: str = '0013c898d04d'
+revision: str = '35285f79c320'
 down_revision: Union[str, None] = None
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
@@ -52,12 +52,13 @@ def upgrade() -> None:
     )
     op.create_table('files',
     sa.Column('uuid', sa.String(), nullable=False),
+    sa.Column('file_name', sa.String(), nullable=False),
     sa.Column('mime_type', sa.String(), nullable=False),
     sa.Column('size', sa.Float(), nullable=False),
     sa.Column('time_created', sa.DateTime(timezone=True), nullable=False),
-    sa.Column('uploaded_by', sa.Integer(), nullable=False),
     sa.Column('save_in_channel_id', sa.Integer(), nullable=False),
     sa.Column('save_message_id', sa.Integer(), nullable=False),
+    sa.Column('uploaded_by', sa.Integer(), nullable=False),
     sa.Column('id', sa.Integer(), nullable=False),
     sa.ForeignKeyConstraint(['uploaded_by'], ['users.user_id'], ),
     sa.PrimaryKeyConstraint('id'),

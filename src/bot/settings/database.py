@@ -34,5 +34,3 @@ def default_data() -> None:
             
         session.commit()
 
-def create_tables() -> None:
-    Base.metadata.create_all(engine)
