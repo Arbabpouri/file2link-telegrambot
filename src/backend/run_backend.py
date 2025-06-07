@@ -1,4 +1,5 @@
 import uvicorn
+import asyncio
 from backend.routers import app
 from bot.settings.config import PORT
 
@@ -18,6 +19,9 @@ async def run_back():
     
     except KeyboardInterrupt:
         print("back-end is offline . . .")
+        
+    except asyncio.CancelledError:
+        print("FastAPI backend task cancelled.")
     
     except Exception as e:
         print("error in run_back : ", e)
