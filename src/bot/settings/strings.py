@@ -4,127 +4,121 @@ from bot.models.config_model import ConfigsModel
 from bot.settings.database import UserModel, FileModel
 from bot.settings.config import BOT_USERNAME, STOREGE_PERIOD
 
-
 # region functions
 
 def bot_stats(users: int, channels: int) -> str:
     return (
-        f"🫂 | کاربران : {users}\n"
-        f"🔐 | کانال های قفل شده : {channels}\n"
+        f"📊 آمار ربات:\n"
+        f"┣ کاربران: {users} نفر\n"
+        f"┗ کانال‌های فعال: {channels}\n"
     )
-
 
 def my_account(user: UserModel) -> str:
     return (
-        f"🔢 شناسه عددی : <code>{user.user_id}</code>\n\n"
-        f"💳 موجودی شما : {user.balance:,} تومان\n\n"
-        f"👥 تعداد زیر مجموعه های شما : {len(user.user_referrals)}"
+        f"👤 حساب کاربری:\n"
+        f"┣ شناسه: <code>{user.user_id}</code>\n"
+        f"┣ موجودی: {user.balance:,} سکه\n"
+        f"┗ زیرمجموعه‌ها: {len(user.user_referrals)} نفر\n"
     )
-
 
 def referral_banner(user_id: int, referral_info: ConfigsModel) -> str:
     return (
-        "⚠️ با تاس🎲 انداختن پول در بیار!\n\n"
-
-        "ربات زیر با تاس🎲 انداختن پول میده باورت میشه؟ :)\n\n"
-
-        f"🎁 به کاربرای جدید هم {referral_info.entry_prize:,} تومان هدیه خوش آمدگویی میده از دستش نده 🥳👇\n\n"
-
+        "📤 ربات تبدیل فایل به لینک!\n\n"
+        "🔗 هر نوع فایلی را به لینک دانلود تبدیل کنید:\n"
+        "• فایل‌های حجیم\n• ویدیو\n• عکس\n• اسناد\n\n"
+        f"🎁 هدیه ویژه {referral_info.entry_prize:,} سکه ای برای کاربران جدید!\n\n"
+        f"👇 هم‌اکنون از طریق لینک زیر استفاده را آغاز کنید:\n"
         f"https://t.me/{BOT_USERNAME}/?start={user_id}"
     )
 
-
 def referral_reply(user: UserModel, referral_info: ConfigsModel) -> str:
     return (
-        f"⚠️ بنر بالا را برای دوستانتان ارسال کنید و به ازای هر شخصی که با لینک شما در ربات عضو شود {referral_info.referral_bonus:,} تومان اعتبار هدیه دریافت خواهید کرد.\n\n"
-
-        f"👥 تعداد زیرمجموعه شما: {len(user.user_referrals)}"
+        f"📣 دوستان خود را دعوت کنید!\n\n"
+        f"• با هر دعوت موفق: {referral_info.referral_bonus:,} سکه پاداش\n"
+        f"• زیرمجموعه‌های فعلی: {len(user.user_referrals)} نفر\n\n"
+        "✍️ لینک اختصاصی خود را برای دیگران ارسال کنید"
     )
 
-
 def show_admins(admins: Iterable[UserModel]) -> str:
-    message = "👥 ادمین ها : \n\n"
-    for index, admin in enumerate(admins):
-        message += f"👤 <b>{index}</b> - <code>{admin.user_id}</code> \n"
-
+    message = "🔷 لیست مدیران:\n\n"
+    for index, admin in enumerate(admins, 1):
+        message += f"{index}. کاربر <code>{admin.user_id}</code>\n"
     return message
 
-
 def message_sended(success_num: int) -> str:
-    return f"👥 پیام شما با موفقیت برای {success_num} نفر ارسال شد"
-
+    return f"✅ پیام با موفقیت برای {success_num} کاربر ارسال شد"
 
 def channel_deleted(channel: ChannelModel) -> str:
     return (
-        "📌 کانال به مشخصات زیر به خاطر حذف ربات از ادمین ها دیلیت شد\n\n"
-        f"🔸 id : {channel.channel_id}\n"
-        f"🔸 title : {channel.channel_name}\n"
-        f"🔸 url : {channel.channel_url}\n"
+        "🗑 کانال حذف شده:\n\n"
+        f"▫️ شناسه: {channel.channel_id}\n"
+        f"▫️ نام: {channel.channel_name}\n"
+        f"▫️ لینک: {channel.channel_url}\n\n"
+        "⚠ دلیل: حذف ربات از مدیریت"
     )
-
 
 def referral_bonus(invited_user_id: int, amount: int) -> str:
     return (
-        f"💰 کاربر عزیز شما زیر مجموعه جدید گرفتید به ایدی <code>{invited_user_id}</code> و مقدار {amount:,} به شما داده شد"
+        f"🎉 زیرمجموعه جدید!\n\n"
+        f"• کاربر دعوت شده: <code>{invited_user_id}</code>\n"
+        f"• پاداش دریافتی: {amount:,} سکه\n"
+        "💸 این مبلغ به حساب شما اضافه شد"
     )
-
 
 def user_info(user: UserModel) -> str:
     return (
-        f"📌 کاربر با ایدی عددی : {user.user_id}\n"
-        f"💰 موجودی : {user.balance}\n"
-        f"⛓ تعداد زیر مجموعه : {len(user.users_referrals)}"
+        "📋 اطلاعات کاربر:\n\n"
+        f"• شناسه: {user.user_id}\n"
+        f"• موجودی: {user.balance:,} سکه\n"
+        f"• زیرمجموعه‌ها: {len(user.users_referrals)} نفر"
     )
-
 
 def file2link_url(file: FileModel) -> str:
     return (
-f"""
-. وی‌پی‌ان (VPN) را خاموش کنید!
-⚠️ وی‌پی‌ان یا پروکسی را غیرفعال کنید و دانلود را با آی‌پی ایران انجام دهید.
-🌐 لینک‌های دانلود روی سرورهای ایرانی قرار دارند و با آی‌پی خارجی قابل دسترسی نیستند.
-
-📄 فایل : {file.file_name}
-📎 حجم : {file.size} مگابایت
-🕡 اعتبار لینک: {STOREGE_PERIOD} ساعت
-"""    
-
+        f"🔗 لینک فایل شما آماده است!\n\n"
+        f"▫️ نام فایل: {file.file_name}\n"
+        f"▫️ حجم: {file.size} مگابایت\n"
+        f"▫️ اعتبار لینک: {STOREGE_PERIOD} ساعت\n\n"
+        "⚠️ نکات مهم:\n"
+        "• VPN/پروکسی خود را خاموش کنید\n"
+        "• فقط با IP ایران قابل دانلود است"
     )
 
 # endregion
 
-# region variable
+# region variables
 
-START_MENU = "🔹 سلام به ربات خوش اومدی, از منوی زیر انتخاب کن :"
-ADMIN_PANEL = "💢 به پنل ادمین خوش آمدید"
-CONTACT_US = "💬 تنها جهت پیگیری برداشتتان پیام دهید👇"
-SELECT = "⭕️ یک مورد را انتخاب کنید👇"
-BACKED = "🔙 بازگشتید"
-NEW_UPDATE = "💭 در اپدیت های بعدی اضافه میشود"
-CANCELED = "❤ عملیات با موفقیت کنسل شد"
-DELETED = "❌ با موفقیت حذف شد"
-ADDED = "✅ با موفقیت اضافه شد"
-NO_YOU = "⛔ نمیتوانید روی خود کاری کنید"
-IS_CREATOR = "⛔ ایشان سازنده ربات است"
-USER_EXIST = "👤 این شخص در لیست وجود دارد"
-USER_NOT_EXIST = "👤 این شخص در لیست وجود ندارد, دقت کنید"
-ENTER_USER_ID = f"🔢 لطفا ایدی عددی را ارسال کنید"
-ENTER_TEXT = f"📜 لطفا متن را ارسال کنید : "
-ENTER_VALUE = f"📊 لطفا مقدار را وارد کنید : "
-ADD_CHANNEL = f"📌 لطفا ابتدا ربات را در کانال ادمین کرده و سپس یک پیام از کانال برای ربات فورارد کنید"
-ENTER_URL = f"🔑 لطفا لینک را ارسال کنید : "
-PLEASE_START_BOT = "⚠ باید اول ربات را استارت کند"
-ENTER_NUMBER = "⛔ فقط مقدار عددی وارد کنید ⛔"
-BOT_NOT_ADMIN = "🤖 ربات ادمین نیست"
-ERROR = "⁉💔 مشکلی پیش امد لطفا مجدد تلاش کنید و اگر چندمین بار است این پیام را میبینید به برنامه نویس گزارش کنید"
-UPDATED = "💥 اپدیت شد"
-TEXT_IS_LONG = "❌ تعداد کاراکتر های ارسالی زیاد است لطفا کوتاه تر کنید"
-ENTER_MESSAGE = "💎 لطفا پیام خود را ارسال کنید"
-SENDING = "📌 درحال ارسال . . ."
-CHANNEL_ALREADY_EXIST = "⚠ این کانال وجود دارد لطفا کانال دیگری را ارسال کنید"
-JOIN_TO_CHANNELS = "⚠ برای فعالیت در ربات باید عضو کانال های زیر بشوید"
-NOT_SEND = "🧶 پیام ارسال نشد, احتمالا ربات را بلاک کرده است"
-PER_DAY_LIMIT = "⛔ شما در این روز به حداکثر تعداد فایل های مجاز رسیده اید, لطفا فردا تلاش کنید"
-FILE_IS_TOO_BIG = "⛔ فایل ارسالی شما بیش از حد مجاز است, لطفا فایل دیگری ارسال کنید"
-FILE2LINK = "♻️ لطفا فایل، ویدیو، عکس و... خود را ارسال کنید :"
+START_MENU = "🌟 به ربات تبدیل فایل به لینک خوش آمدید! لطفاً گزینه مورد نظر را انتخاب کنید:"
+ADMIN_PANEL = "🔐 پنل مدیریتی | دسترسی‌های ادمین"
+CONTACT_US = "📮 جهت پیگیری درخواست‌ها با ما تماس بگیرید"
+SELECT = "🔻 لطفاً یک گزینه انتخاب کنید:"
+BACKED = "↩️ به منوی قبلی بازگشتید"
+NEW_UPDATE = "🆕 این قابلیت به‌زودی اضافه خواهد شد"
+CANCELED = "❌ عملیات لغو شد"
+DELETED = "🗑️ با موفقیت حذف شد"
+ADDED = "✅ با موفقیت افزوده شد"
+NO_YOU = "⛔ امکان اجرا برای خودتان وجود ندارد"
+IS_CREATOR = "⚠️ این کاربر سازنده ربات است"
+USER_EXIST = "👤 کاربر در لیست موجود است"
+USER_NOT_EXIST = "🔍 کاربر یافت نشد. لطفاً شناسه را بررسی کنید"
+ENTER_USER_ID = "🆔 لطفاً شناسه عددی کاربر را وارد کنید:"
+ENTER_TEXT = "📝 متن مورد نظر را ارسال کنید:"
+ENTER_VALUE = "🔢 لطفاً مقدار عددی وارد کنید:"
+ADD_CHANNEL = "➕ ربات را در کانال ادمین کنید، سپس پیامی از کانال فوروارد کنید"
+ENTER_URL = "🌐 لینک کانال را ارسال کنید:"
+PLEASE_START_BOT = "▶️ لطفاً ابتدا ربات را استارت کنید"
+ENTER_NUMBER = "🔣 فقط مقادیر عددی مجاز است"
+BOT_NOT_ADMIN = "🤖 ربات در کانال ادمین نیست"
+ERROR = "❗ خطا در پردازش! لطفاً دوباره تلاش کنید"
+UPDATED = "🔄 اطلاعات با موفقیت بروزرسانی شد"
+TEXT_IS_LONG = "📏 متن ارسالی بسیار طولانی است"
+ENTER_MESSAGE = "✉️ پیام خود را ارسال کنید:"
+SENDING = "🔄 در حال ارسال..."
+CHANNEL_ALREADY_EXIST = "⚠️ این کانال قبلاً ثبت شده است"
+JOIN_TO_CHANNELS = "📣 برای استفاده از ربات، ابتدا در کانال‌های زیر عضو شوید:"
+NOT_SEND = "🚫 ارسال ناموفق! کاربر ربات را بلاک کرده است"
+PER_DAY_LIMIT = "⏳ سقف روزانه استفاده تکمیل شد. لطفاً فردا مراجعه کنید"
+FILE_IS_TOO_BIG = "⚖️ حجم فایل بیش از حد مجاز است"
+FILE2LINK = "📤 فایل خود را ارسال کنید (تصویر، ویدیو، سند و ...):"
+
 # endregion
