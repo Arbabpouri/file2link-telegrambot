@@ -73,7 +73,7 @@ async def file2link(event: Message) -> None:
             session.add(file)
             session.commit()
             
-        await event.reply(text, buttons=buttons)
+        await client.send_message(event.chat_id, message=text, file=event.media, buttons=buttons)
         
     except Exception as e:
         print(f"Error in file2link handler: {e}")
