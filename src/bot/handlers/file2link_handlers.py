@@ -56,7 +56,7 @@ async def file2link(event: Message) -> None:
                 size=file_size,
                 user=user,
                 save_in_channel_id=CHANNEL_ID_FOR_SAVE_FILES,
-                file_name=file_name,
+                file_name=file_name if file_name else f"{file_uuid}.{event.media.document.mime_type.split('/')[-1]}",
             )
             text = file2link_url(file=file)
             
