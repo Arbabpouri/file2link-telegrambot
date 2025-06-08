@@ -6,6 +6,8 @@ from telethon.types import PeerChannel
 from bot.settings.database import SessionLocal, FileModel
 from bot.settings.client import client
 
+CHUNK_SIZE = 10 * 1024 * 1024
+
 app = FastAPI()
 
 class DownloadFile(BaseModel):
@@ -28,12 +30,14 @@ async def download_file(file_id: str):
 
 
             async def iter_file():
-                async for chunk in client.iter_download(media, chunk_size=1024 * 64):
+                async for chunk in client.iter_download(media, chunk_size=CHUNK_SIZE):
                     yield chunk
             
             headers = {
                 "Content-Disposition": f"attachment; filename*=UTF-8''{quote(file.file_name)}",
-                "Content-Length": str(int(file.size * 1024 * 1024))
+                "Content-Length": str(int(file.size * 1024 * 1024)),
+                "Content-Type": file.mime_type,
+                "Accept-Ranges": "bytes",
             }
             
             return StreamingResponse(iter_file(), media_type=file.mime_type, headers=headers)
