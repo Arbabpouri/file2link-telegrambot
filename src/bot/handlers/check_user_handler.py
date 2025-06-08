@@ -47,7 +47,9 @@ async def check_user_text(event: Message) -> None:
             
             await event.delete()
             invited_by = text.split(" ")[-1]
-            invited_by = int(invited_by) if invited_by else None
+            
+            if invited_by and invited_by.isnumeric() and int(invited_by) != event.sender_id:
+                invited_by = int(invited_by)
     
         if not await check_user(event.sender_id, invited_by):
             raise StopPropagation
