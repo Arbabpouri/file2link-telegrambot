@@ -25,7 +25,6 @@ async def run_bot():
     
     except Exception as e:
         print("error in run bot : ", e)
-        exit(1)
         
     finally:
         if client.is_connected():

@@ -1,6 +1,6 @@
 from telethon import Button
 from bot.buttons.inline_buttons import InlineButtons
-from bot.settings.config import SUPPORT_USERNAME, HALF_PRICE_DOMAIN, FREE_PRICE_DOMAIN, FULL_PRICE_DOMAIN
+from bot.settings.config import SUPPORT_USERNAME, HALF_PRICE_DOMAIN, FREE_PRICE_DOMAIN, FULL_PRICE_DOMAIN, CREATOR_USERNAME
 from bot.settings.database import ChannelModel
 
 
@@ -8,10 +8,11 @@ from bot.settings.database import ChannelModel
 class UrlButtonString:
     CONTACT_US = "✍🏻| پیام به ادمین |✍🏻"
     SUPPORT_CHANNEL = "💢| کانال پشتیبانی |💢"
+    BOT_CREATOR = "🤖| طراحی ربات |🤖"
     FREE_URL = "🧨 دانلود رایگان 🧨"
     HALF_URL = "⚡ دانلود نیم بها ⚡"
     FULL_URL = "📍 دانلود تمام بها 📍"
-
+    
 
 class UrlButtons:
     
@@ -19,6 +20,9 @@ class UrlButtons:
     CONTACT_US = (
         (
             Button.url(text=UrlButtonString.CONTACT_US, url=f"t.me/{SUPPORT_USERNAME}"),
+        ),
+        (
+            Button.url(text=UrlButtonString.BOT_CREATOR, url=f"t.me/{CREATOR_USERNAME}"),
         ),
     )
 
