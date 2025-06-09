@@ -15,11 +15,6 @@ class DownloadFile(BaseModel):
     message: str    
 
 
-@app.on_event("shutdown")
-async def shutdown_event():
-    pass
-
-
 @app.get("/download/{file_id}", status_code=status.HTTP_200_OK)
 async def download_file(file_id: str):
     try:
@@ -59,7 +54,7 @@ async def download_file(file_id: str):
     except Exception as e:
         print("error in back_end:download_file : ", e)
         return JSONResponse(
-            DownloadFile(message="error").model_dump(),
+            DownloadFile(message="Internal server error").model_dump(),
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR
         )
 
