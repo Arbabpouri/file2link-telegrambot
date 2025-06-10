@@ -6,14 +6,8 @@ from handlers import *  # add handlers
 from crons import *  # add crons
 
 
-def check_db() -> None:
 
-    if not os.path.exists('database.db'):
-        print('database not found')
-    default_data()
-    
-
-async def run_bot():
+if __name__ == "__main__":
     
     try:
         
@@ -24,12 +18,13 @@ async def run_bot():
                 logging.FileHandler("bot.log", encoding='utf-8')
             ]
         )
-        logger = logging.getLogger("main")
     
-        check_db()
+        if not os.path.exists('database.db'):
+            print('database not found')
+        default_data()
 
         print("bot is online . . .")
-        await client.run_until_disconnected()
+        client.run_until_disconnected()
     
     except KeyboardInterrupt:
         print("bot is offline . . .")
@@ -37,11 +32,4 @@ async def run_bot():
     except Exception as e:
         print("error in run bot : ", e)
         
-    finally:
-        if client.is_connected():
-            await client.disconnect()
-
-if __name__ == "__main__":
-    loop = asyncio.get_event_loop()
-    loop.run_until_complete(run_bot())
     
