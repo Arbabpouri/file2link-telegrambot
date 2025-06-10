@@ -15,9 +15,11 @@ if __name__ == "__main__":
             level=logging.INFO,
             format='[%(asctime)s] %(levelname)s:%(name)s: %(message)s',
             handlers=[
-                logging.FileHandler("bot.log", encoding='utf-8')
+                logging.FileHandler("bot.log", encoding='utf-8'),
             ]
         )
+        
+        logging.getLogger("telethon").setLevel(logging.INFO)
     
         if not os.path.exists('database.db'):
             print('database not found')
