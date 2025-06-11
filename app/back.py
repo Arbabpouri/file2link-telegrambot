@@ -1,107 +1,93 @@
 import asyncio
-import uvicorn
 import logging
-from fastapi import FastAPI, status
-from fastapi.responses import StreamingResponse, JSONResponse
-from pydantic import BaseModel
+from aiohttp import web
 from urllib.parse import quote
 from telethon.types import PeerChannel
 from telethon import TelegramClient
 from settings.database import SessionLocal, FileModel
 from settings.config import API_ID, API_HASH, PORT
-
-app = FastAPI()
-
-CHUNK_SIZE = 25 * 1024 * 1024
-
-
-client = TelegramClient(
-    session="Downloader",
-    api_id=API_ID,
-    api_hash=API_HASH
-)
-
-class DownloadFile(BaseModel):
-    message: str    
+import ssl
+ssl_context = ssl.create_default_context(ssl.Purpose.CLIENT_AUTH)
+ssl_context.load_cert_chain(certfile="./mtls/fullchain.pem", keyfile="./mtls/privkey.pem")
+ssl_context.verify_mode = ssl.CERT_REQUIRED 
 
 
-@app.get("/download/{file_id}", status_code=status.HTTP_200_OK)
-async def download_file(file_id: str):
+CHUNK_SIZE = 1024 * 1024 * 3
+
+client = TelegramClient(session="Downloader", api_id=API_ID, api_hash=API_HASH)
+
+
+async def on_startup(app):
+    await client.start(bot_token="123456:ABC-DEF1234ghIkl-zyx57W2v1u123ew11")
+    logging.info("Telegram client connected.")
+
+
+async def on_cleanup(app):
+    await client.disconnect()
+    logging.info("Telegram client disconnected.")
+
+
+async def stream_from_telegram(media):
+    
     try:
-        try:
-            client.start(bot_token="123456:ABC-DEF1234ghIkl-zyx57W2v1u123ew11")
-        except: pass
+        async for chunk in client.iter_download(media, chunk_size=CHUNK_SIZE, request_size=32):
+            await asyncio.sleep(0.5)
+            yield chunk
+        
+    except Exception as e:
+        logging.error(f"Error in stream_from_telegram: {e}")
+        raise
+
+
+async def download_handler(request):
+
+    file_id = request.match_info.get("file_id")
+    
+    try:
+
         with SessionLocal() as session:
+            
             file = session.query(FileModel).filter_by(uuid=file_id).first()
             if not file:
-                return JSONResponse(
-                    DownloadFile(message="media not found").model_dump(),
-                    status_code=status.HTTP_404_NOT_FOUND
-                )
-            
-            media = await client.get_messages(PeerChannel(file.save_in_channel_id), ids=file.save_message_id)
-            if not media:
-                return JSONResponse(
-                    DownloadFile(message="media not found").model_dump(),
-                    status_code=status.HTTP_404_NOT_FOUND
-                )
-
-            async def iter_file():
-                try:
-                    async for chunk in client.iter_download(media, chunk_size=CHUNK_SIZE):
-                        yield chunk
-                except (asyncio.CancelledError, GeneratorExit):
-                    raise 
-                except Exception as e:
-                    print("Error in iter_file:", e)
-                    raise
-
-            headers = {
-                "Content-Disposition": f"attachment; filename*=UTF-8''{quote(file.file_name)}",
-                "Content-Length": str(int(file.size * 1024 * 1024)),
-                "Content-Type": file.mime_type,
-                "Accept-Ranges": "bytes",
-            }
-
-            return StreamingResponse(iter_file(), media_type=file.mime_type, headers=headers)
-
+                return web.json_response({"detail": "media not found"}, status=404)
+        
+        media = await client.get_messages(PeerChannel(file.save_in_channel_id), ids=file.save_message_id)
+        if not media or not media.media:
+            return web.json_response({"detail": "media not found"}, status=404)
+        
+        headers = {
+            "Content-Disposition": f"attachment; filename*=UTF-8''{quote(file.file_name)}",
+            "Content-Length": str(int(file.size * 1024 * 1024)),
+            "Content-Type": file.mime_type,
+            "Content-Encoding": "identity",
+            "Connection": "keep-alive",
+            "Accept-Ranges": "bytes",
+        }
+        
+        response = web.StreamResponse(headers=headers)
+        await response.prepare(request)
+        async for chunk in client.iter_download(media, request_size=CHUNK_SIZE):
+            await response.write(chunk)
+        
+        await response.write_eof()
+        return response
+    
     except Exception as e:
-        print("error in back_end:download_file : ", e)
-        return JSONResponse(
-            DownloadFile(message="Internal server error").model_dump(),
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR
-        )
+        logging.error(f"Error in download_handler: {e}")
+        return web.json_response({"detail": "Internal server error"}, status=500)
 
 
 if __name__ == "__main__":
-    try:
-        
-        logging.basicConfig(
-            level=logging.INFO,
-            format='[%(asctime)s] %(levelname)s:%(name)s: %(message)s',
-            handlers=[
-                logging.FileHandler("back.log", encoding='utf-8')
-            ]
-        )
-        
-        print("back-end is online . . .")
-        uvicorn.run(
-            app=app, 
-            host="0.0.0.0", 
-            port=443, 
-            log_level="info",
-            ssl_keyfile=r"./mtls/privkey.pem",
-            ssl_certfile=r"./mtls/fullchain.pem",
-        )
+    logging.basicConfig(
+        level=logging.INFO,
+        format='[%(asctime)s] %(levelname)s:%(name)s: %(message)s',
+        handlers=[logging.FileHandler("back.log", encoding='utf-8')]
+    )
+    logging.info("back-end is online . . .")
     
-    except KeyboardInterrupt:
-        print("back-end is offline . . .")
-        
-    except asyncio.CancelledError:
-        print("FastAPI backend task cancelled.")
+    app = web.Application()
+    app.router.add_get("/download/{file_id}", download_handler)
+    app.on_startup.append(on_startup)
+    app.on_cleanup.append(on_cleanup)
     
-    except Exception as e:
-        print("error in run_back : ", e)
-        raise e
-        
-    
+    web.run_app(app, port=PORT, host="127.0.0.1", ssl_context=ssl_context)

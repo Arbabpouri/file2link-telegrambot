@@ -5,6 +5,7 @@ SESSION_NAME = "File2Link"
 API_ID = 123
 API_HASH = ""
 BOT_TOKEN = ""
+DOWNLOADER_BOT_TOKEN = ""
 BOT_USERNAME = "LinkkinoBot"  # Without @, example Folabetbot
 DEFAULT_ADMINS_USER_ID = {2056493966, } # set data type
 CREATOR_USER_ID = 2056493966
